@@ -3,27 +3,33 @@
     <h1>Iniciar Sesión</h1>
     <p class="subtitle">Ingresá tus credenciales para acceder</p>
 
-    <!-- Mensajes de resultado del servicio -->
-    <!--
-    <div class="alert alert-error" role="alert">
-      Mensaje de error del servicio
-    </div>
-    <div class="alert alert-success" role="status">
-      Mensaje de éxito del servicio
-    </div>
-    -->
+    @if (errorMessage()) {
+      <div class="alert alert-error" role="alert">
+        {{ errorMessage() }}
+      </div>
+    }
 
-    <form novalidate> <!-- completar configuracion -->
+    @if (authenticatedUser(); as user) {
+      <div class="alert alert-success" role="status">
+        ¡Bienvenido/a, {{ user.nombre }} {{ user.apellido }}! Inicio de sesión exitoso.
+      </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
       <div class="form-group">
         <label for="email">Correo electrónico</label>
         <input
           id="email"
           type="email"
+          formControlName="email"
           placeholder="ejemplo@correo.com"
+          [class.input-invalid]="loginForm.controls.email.touched && loginForm.controls.email.invalid"
         />
-        <!-- Manejo de errores de validación 
-         <small class="error-text">Mensaje de validación</small> 
-         -->
+        @if (hasError('email', 'required')) {
+          <small class="error-text">El correo electrónico es obligatorio.</small>
+        } @else if (hasError('email', 'email')) {
+          <small class="error-text">Ingresá un formato de correo electrónico válido.</small>
+        }
       </div>
 
       <div class="form-group">
@@ -31,21 +37,25 @@
         <input
           id="password"
           type="password"
+          formControlName="password"
           placeholder="Tu contraseña"
+          [class.input-invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
         />
-        <!-- Manejo de errores de validación 
-         <small class="error-text">Mensaje de validación</small> 
-         -->
+        @if (hasError('password', 'required')) {
+          <small class="error-text">La contraseña es obligatoria.</small>
+        } @else if (hasError('password', 'minlength')) {
+          <small class="error-text">La contraseña debe tener al menos 6 caracteres.</small>
+        }
       </div>
 
-      <button type="submit" class="btn-primary"> <!-- completar configuracion -->
+      <button type="submit" class="btn-primary" [disabled]="loginForm.invalid">
         Ingresar
       </button>
     </form>
 
     <p class="auth-switch">
       ¿No tenés una cuenta?
-      <a>Registrate acá</a> <!-- completar configuracion -->
+      <a routerLink="/registro">Registrate acá</a>
     </p>
   </div>
 </section>
